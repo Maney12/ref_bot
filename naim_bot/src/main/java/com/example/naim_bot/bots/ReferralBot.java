@@ -112,14 +112,12 @@ public class ReferralBot extends TelegramLongPollingBot {
     private void sendWelcomeMessage(Long chatId) {
         String text;
         String link;
-        String webLink; // ✅ Раскомментируем
 
         try {
             text = loadResourceFile(textResourcePath);
             link = loadResourceFile(linkResourcePath);
-            webLink = loadResourceFile(webLinkResourcePath); // ✅ Раскомментируем
         } catch (Exception e) {
-            System.err.println("Ошибка при загрузке ресурсов: " + e.getMessage());
+            System.err.println("Ошибка при загрузке основных ресурсов: " + e.getMessage());
             return;
         }
 
@@ -128,18 +126,20 @@ public class ReferralBot extends TelegramLongPollingBot {
         photoMessage.setPhoto(getResourceFile(imagePath));
         photoMessage.setCaption(text);
 
+        // Основная кнопка — "Вперед зарабатывать"
         InlineKeyboardButton button = new InlineKeyboardButton();
-        InlineKeyboardButton button1 = new InlineKeyboardButton(); // ✅ Раскомментируем
-
         button.setText("Вперед зарабатывать");
-        button1.setText("Больше вакансий"); // ✅ Раскомментируем
-
         button.setUrl(link);
-        button1.setUrl(webLink); // ✅ Раскомментируем
 
+        // СОЗДАНИЕ ВТОРОЙ КНОПКИ ЗАКОММЕНТИРОВАНО
+        // InlineKeyboardButton button1 = new InlineKeyboardButton();
+        // button1.setText("Больше вакансий");
+        // button1.setCallbackData("show_more_jobs");
+
+        // Создаём клавиатуру с одной кнопкой
         InlineKeyboardMarkup markup = new InlineKeyboardMarkup();
-        // Добавляем обе кнопки в один ряд:
-        markup.setKeyboard(List.of(List.of(button), List.of(button1))); //
+        markup.setKeyboard(List.of(List.of(button))); // Только одна кнопка
+
         photoMessage.setReplyMarkup(markup);
 
         try {
@@ -148,7 +148,6 @@ public class ReferralBot extends TelegramLongPollingBot {
             e.printStackTrace();
         }
     }
-
     private String loadResourceFile(String resourcePath) {
         try (InputStream is = getClass().getClassLoader().getResourceAsStream(resourcePath);
              BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
